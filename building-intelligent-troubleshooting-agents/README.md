@@ -645,3 +645,326 @@ This process allows us to train, validate, and test data.
 ## Conclusion
 
 Following this walkthrough, you’ve cleaned, tokenized, and structured your dataset for fine-tuning. With clean and well-prepared data, your model will have the best chance of achieving high performance during fine-tuning. You can use these preprocessing steps in your machine-learning projects to ensure optimal results.
+
+
+# Fine-tuning techniques
+
+## Introduction
+
+Fine-tuning a pretrained large language model (LLM) for domain-specific tasks is a powerful method for building specialized AI systems. This guide focuses on adapting a model for customer service queries in the finance sector. The process involves understanding the task, collecting relevant data, preprocessing it, and fine-tuning the model to classify financial inquiries with accuracy and precision.
+
+By the end of this reading, you will be able to:
+
+    Define task-specific requirements for fine-tuning an LLM.
+
+    Collect and preprocess a relevant dataset for domain-specific applications.
+
+    Implement fine-tuning of a pretrained model for customer service in the finance domain.
+
+    Evaluate and optimize the fine-tuned model for better performance.
+
+## Step-by-step guide to fine-tuning an LLM
+
+This reading will guide you through the following steps:
+
+### Step 1: Understand the task
+
+The first step in fine-tuning a model is understanding the task and the domain. In this case, we’ll focus on fine-tuning a model to handle customer service queries specific to the finance sector. The task may involve classifying customer inquiries into categories such as account information, loan requests, and transaction disputes.
+
+    Task definition: customer service query classification
+
+    Domain: finance
+
+### Step 2: Collect the dataset
+
+To fine-tune the model effectively, you will need a dataset that reflects the specific language and terminology used in the finance domain. You can either use publicly available datasets or collect proprietary data specific to your organization. For this course, a dataset of customer queries from the finance industry will be provided to ensure that learners can follow along with the fine-tuning process.
+Example of data collection
+
+A dataset of anonymized customer service interactions is labeled with categories such as “Account Inquiry,” “Loan Application,” and “Fraud Report.” Data can be sourced from customer support logs, call center transcripts, and web chat interactions.
+Learner access note
+
+A similar anonymized dataset will be made available to learners to facilitate hands-on practice. This will allow you to follow along with the examples and apply the fine-tuning techniques discussed in this course.
+
+### Step 3: Preprocess the data
+
+Preprocessing is critical for preparing the data for fine-tuning. The text needs to be cleaned and tokenized before being fed into the model. Preprocessing steps include:
+
+    Text cleaning: removing any irrelevant information (e.g., numbers and special characters) and standardizing terms.
+
+    Tokenization: splitting the text into smaller units, such as words or subwords, depending on the model’s requirements.
+
+Text cleaning example 
+
+In finance, certain tokens, such as currency symbols or numerical values, might be more significant than in other domains. As such, we handle those tokens carefully during cleaning:
+
+```py
+import re
+
+# Custom function to clean finance-related text
+def clean_finance_text(text):
+    text = text.lower()  # Convert to lowercase
+    text = re.sub(r'\d+', '[NUM]', text)  # Replace numbers with [NUM]
+    text = re.sub(r'\$+', '[CURRENCY]', text)  # Replace currency symbols with a placeholder
+    return text
+```
+
+### Step 4: Fine-tune the pretrained model
+
+After the data is cleaned and tokenized, we can begin the fine-tuning process. We use a pretrained language model, such as BERT or GPT, which has already been trained on a large general-purpose corpus. Fine-tuning this model on our specific finance dataset will help it adapt to the unique terminology and structure of customer service inquiries in this domain.
+Steps for fine-tuning
+
+    Load the pretrained model and the corresponding tokenizer.
+
+    Prepare the data by converting the text into a format that the model can process.
+
+    Set up the training process by defining hyperparameters such as learning rate, batch size, and the number of training epochs.
+
+Code example for fine-tuning
+
+```py
+from transformers import BertForSequenceClassification, Trainer, TrainingArguments
+
+# Load the pretrained BERT model
+model = BertForSequenceClassification.from_pretrained('bert-base-uncased', num_labels=3)
+
+# Define training arguments
+training_args = TrainingArguments(
+    output_dir='./results',
+    num_train_epochs=3,
+    per_device_train_batch_size=16,
+    evaluation_strategy="epoch",
+    logging_dir='./logs',
+)
+
+# Initialize the Trainer for fine-tuning
+trainer = Trainer(
+    model=model,
+    args=training_args,
+    train_dataset=train_data,
+    eval_dataset=val_data,
+)
+
+# Train the model
+trainer.train()
+```
+
+### Step 5: Evaluate the fine-tuned model
+
+After fine-tuning, evaluating the model’s performance on a test set is essential to ensure it can generalize to new data and perform well on unseen examples. Standard evaluation metrics include accuracy, precision, recall, and the F1 score. If these metrics are unfamiliar, here’s a brief explanation:
+
+    Accuracy: the proportion of correctly classified examples out of the total examples.
+
+    Precision: the ratio of correctly predicted positive observations to the total predicted positives.
+
+    Recall: the ratio of correctly predicted positive observations to all observations in the actual class.
+
+    F1 score: the harmonic mean of precision and recall, providing a single measure that balances both.
+
+How these metrics are used for evaluation
+
+In the context of customer service query classification in the finance sector, these metrics help determine how well the fine-tuned model performs. For example:
+
+    Accuracy tells us the overall effectiveness of the model in classifying financial queries.
+
+    Precision is crucial to avoid misclassifying sensitive categories such as “Fraud Report.”
+
+    Recall helps ensure that important categories (such as loan applications) are captured.
+
+    F1 score balances precision and recall to provide a more comprehensive evaluation, especially when the classes are imbalanced (e.g., fewer fraud reports than account inquiries).
+
+Learner action
+
+In this step, learners must evaluate their fine-tuned model using these metrics. By doing so, they can understand their model's strengths and weaknesses and identify areas for improvement. Learners will use these metrics to fine-tune hyperparameters and optimize their model's performance.
+
+Evaluation example
+
+```py
+# Evaluate the model on the test set
+results = trainer.evaluate()
+print(f"Test Accuracy: {results['eval_accuracy']}")
+```
+
+### Step 6: Optimize the fine-tuned model
+
+Once the initial fine-tuning is complete, several methods exist to further improve the model’s performance. One of the most effective methods is fine-tuning the hyperparameters, such as the learning rate, batch size, and number of training epochs. By experimenting with these values, you can optimize the model’s performance for the specific task.
+
+During the training phase, the model's weights are adjusted based on the input data (in this case, customer queries in the finance domain) and the corresponding labels (e.g., “Account Inquiry,” “Loan Application,” and “Fraud Report”). The model makes predictions, and the difference between the predictions and the actual labels is calculated using a loss function, which measures how well the model performs. The optimizer then adjusts the model's weights to minimize the loss function, improving the model's accuracy over time.
+
+Hyperparameter tuning is finding the best settings for parameters not learned directly by the model during training (such as learning rate or batch size). These parameters affect how the training proceeds:
+
+    Learning rate: this controls how much the model weights should be adjusted regarding the loss gradient. A high learning rate might cause the model to converge too quickly to a suboptimal solution, while a too-low rate can result in very slow convergence or getting stuck in local minima.
+
+    Batch size: this refers to the number of training examples used to calculate the gradients before updating the model’s weights. Smaller batch sizes can lead to noisy updates, but they often generalize better. Larger batch sizes offer smoother updates but might require more memory and computation.
+
+    Number of epochs: the number of times the model sees the entire training dataset. More epochs can lead to better learning, but too many might cause overfitting, in which the model performs well on training data but poorly on unseen test data.
+
+Hyperparameter tuning example
+
+```py
+# Use hyperparameter search to find the best settings
+best_model = trainer.hyperparameter_search(
+    direction="maximize",
+    n_trials=10
+)
+```
+
+## Conclusion
+
+Fine-tuning a pretrained model for a domain-specific task allows you to create highly specialized AI systems that excel in particular industries. By using a domain-specific dataset and following the steps outlined here, you can adapt any general-purpose language model to meet the needs of your specialized tasks—whether it’s customer service, legal document processing, or health care.
+
+# Evaluating fine-tuned models
+
+## Introduction
+
+After fine-tuning a pretrained model, it is critical to evaluate its performance on a task-specific dataset. Evaluation helps determine how well the model has adapted to the new task and whether it can generalize to unseen data. In this reading, we will cover key metrics and methods for evaluating fine-tuned models, including accuracy, precision, recall, and F1 score.
+
+## Why evaluation matters
+
+The goal of fine-tuning is to adapt a general-purpose, pretrained model to perform well on a specific task. However, even after fine-tuning, there is no guarantee that the model will perform optimally. Evaluating the model is necessary to:
+
+    Ensure the model can generalize to unseen data.
+
+    Identify potential overfitting or underfitting issues.
+
+    Compare the performance of different fine-tuning techniques, such as traditional fine-tuning, LoRA, or QLoRA.
+
+## Key metrics for evaluation
+
+Accuracy
+
+Accuracy measures the proportion of correctly predicted instances out of the total instances. This is a common metric for classification tasks.
+
+<img width="1232" height="121" alt="image" src="https://github.com/user-attachments/assets/258a9164-eb11-4bf4-9da8-851b50af5ea1" />
+
+Imagine a binary classification task with 100 instances:
+
+    Correct predictions: 80
+
+    Total predictions: 100
+
+<img width="1077" height="88" alt="image" src="https://github.com/user-attachments/assets/5e0dd1b8-41e4-4e0e-8c36-d822d49a3f64" />
+
+When to use: accuracy is useful when class distribution is balanced and the cost of false positives and false negatives is roughly the same.
+
+Precision
+
+Precision measures how many of the model's positive predictions are actually correct. Precision is especially useful when false positives are costly.
+
+Example
+
+<img width="1142" height="91" alt="image" src="https://github.com/user-attachments/assets/68c3bc89-6a16-4c75-bcbe-4673cc3e60c6" />
+
+Imagine a binary classification task with 100 instances:
+
+    Correct predictions: 80
+
+    Total predictions: 100
+
+<img width="1101" height="92" alt="image" src="https://github.com/user-attachments/assets/f3afd89c-d097-4f14-98e8-7f28dae57047" />
+
+When to use: precision is important in tasks in which minimizing false positives is more critical than false negatives, such as spam detection or fraud detection.
+
+Recall
+
+Recall (also known as sensitivity) measures how many actual positives the model successfully identifies. It is particularly useful when minimizing false negatives is essential.
+
+Example
+
+<img width="1055" height="96" alt="image" src="https://github.com/user-attachments/assets/c231445d-1d8f-4f6a-b023-b37c0a4e0258" />
+
+In a spam detection system:
+
+    True positives: 70 (emails correctly classified as spam)
+
+    False positives: 10 (non-spam emails incorrectly classified as spam)
+
+<img width="1057" height="83" alt="image" src="https://github.com/user-attachments/assets/6ebec83c-d54e-4763-8b9f-ddaa1da1d7c1" />
+
+When to use
+
+Precision is essential in tasks in which:
+
+    False positives are more critical than false negatives.
+
+    Examples:
+
+        Spam detection: it avoids incorrectly flagging important emails as spam.
+
+        Fraud detection: it minimizes incorrectly tagging legitimate transactions as fraudulent.
+
+F1 score
+
+The F1 score is the harmonic mean of precision and recall, providing a balanced metric when both false positives and false negatives matter.
+
+Example
+
+<img width="982" height="100" alt="image" src="https://github.com/user-attachments/assets/43b6f523-75a4-4449-8832-bc30e1cf2d08" />
+
+When to use: the F1 score is useful when you need a balance between precision and recall, particularly in imbalanced datasets.
+
+Confusion matrix
+
+A confusion matrix shows the true positives, true negatives, false positives, and false negatives in a table format. It helps visualize the model’s performance.
+
+<img width="1056" height="240" alt="image" src="https://github.com/user-attachments/assets/c4643da1-5ac1-410a-aa22-c035fdeadc0b" />
+
+When to use: a confusion matrix is valuable for understanding where the model is making errors and identifying class imbalances.
+
+## Evaluating performance on unseen data
+
+When evaluating fine-tuned models, it is crucial to test their performance on a test set that the model has not seen during training or validation. This provides an unbiased measure of the model’s ability to generalize to real-world data.
+
+    Validation set: used during fine-tuning to tune hyperparameters and monitor performance
+
+    Test set: used after fine-tuning to evaluate the model’s final performance on unseen data
+
+## Overfitting and underfitting
+
+One of the key risks during fine-tuning is overfitting or underfitting the model.
+Overfitting
+
+Overfitting occurs when the model performs well on the training data but poorly on unseen data. This happens when the model has memorized the training set instead of learning features that generalize to new data.
+
+Signs of overfitting
+
+High accuracy on the training set but low accuracy on the validation or test sets.
+
+Solutions
+
+Use regularization techniques (e.g., dropout), reduce model complexity, or use data augmentation.
+
+Underfitting
+
+Underfitting happens when the model performs poorly on both the training and test data. This indicates that the model is too simple to capture the underlying patterns in the data.
+
+Signs of underfitting
+
+Low accuracy on both training and test sets.
+
+Solutions
+
+Increase the complexity of the model, provide more training data, or train for more epochs.
+
+## Comparing techniques: Traditional fine-tuning, LoRA, and QLoRA
+
+When comparing the performance of different fine-tuning techniques, you should consider both the model’s performance metrics and the resource efficiency of each technique.
+
+    Performance: compare accuracy, F1 score, precision, and recall across techniques.
+
+    Efficiency: consider training time, memory usage, and computational cost.
+
+For example, if comparing traditional fine-tuning, LoRA, and QLoRA techniques:
+
+    Traditional fine-tuning: typically achieves high performance but requires significant memory and time.
+
+    LoRA: reduces memory usage by fine-tuning only low-rank matrices, often without a major loss in performance.
+
+    QLoRA: combines quantization with low-rank adaptation, further reducing memory usage while maintaining competitive performance.
+
+## Conclusion
+
+Evaluating fine-tuned models is a critical step in understanding their performance and generalization ability. By using a combination of such metrics as accuracy, precision, recall, and F1 score, you can get a comprehensive picture of how well your model performs on the task at hand. It’s also important to assess the model’s resource efficiency, particularly when comparing different fine-tuning techniques such as LoRA and QLoRA.
+
+
+
+
