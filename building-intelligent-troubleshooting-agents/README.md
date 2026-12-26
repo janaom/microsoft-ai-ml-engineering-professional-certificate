@@ -1355,3 +1355,92 @@ Genetic algorithms are optimization techniques inspired by the process of natura
 ## Conclusion
 
 Understanding decision-making algorithms is essential for developing AI/ML systems capable of solving complex problems. Each algorithm has its unique strengths and limitations, but knowing when and how to use them will empower you to build more efficient, effective AI solutions. Whether you are optimizing a business process or building an AI for interactive games, these decision-making tools are key to your success.
+
+
+# Course assignment: Drafting the technical report(AI-Graded)
+
+In this cumulative assignment, you will draft a detailed technical report summarizing your work throughout the course. This report will document your process of evaluating and optimizing a machine learning agent, including the results of performance testing, optimization techniques, stress testing, and trade-off analysis. Writing a well-structured technical report helps you to communicate your findings clearly and is an essential skill in machine learning.  
+
+You will be assessed on the following:
+
+    Completeness of your performance evaluation and analysis
+
+    Effectiveness of the optimization techniques applied
+
+    Consideration of the trade-offs and their impact on overall performance
+
+    Clarity in explaining your key findings and suggestions for future improvements
+
+Question 1
+
+Provide an overview of your ML agent, including the project goals and the specific task the agent is designed to accomplish. Explain the importance of testing and optimization for ensuring the agent’s performance and reliability in real-world scenarios.
+
+For example, “The purpose of this project was to develop an ML agent for classifying images in a real-time application. Given the need for accuracy and speed, testing and optimizing the model to ensure its effectiveness in a production environment was essential.”
+
+```text
+The purpose of this project was to develop an ML agent for classifying images in a real-time application. The agent takes an image as input and returns a class label with a confidence score, and it is designed to run inside a service where each request needs an answer quickly. Because the application depends on both accuracy and speed, the goal was not only a model that scores well on a test set but one that meets its latency and resource limits in a production-like environment.
+
+Testing and optimization matter because a model that performs well offline can fail once it is deployed. Testing confirms that the agent reaches its accuracy target on data it has not seen. Optimization brings response time and memory use within the limits the service can tolerate. Stress testing then checks whether the agent keeps working under peak load or large inputs. Together these steps show whether the agent is reliable enough for real users, not just whether it works in a notebook.
+```
+
+Question 2
+
+Present the key performance metrics you measured before any optimizations, such as accuracy, precision, response time, and resource utilization. Include any challenges or bottlenecks you identified during the initial evaluation.
+
+For example, "Initial testing of the agent revealed an accuracy of 85 percent, with an average response time of 2.3 seconds per prediction. While the accuracy was acceptable, the slow response time posed challenges for real-time applications."
+
+```text
+Before any optimization, the agent reached an accuracy of 85 percent, with a precision of 83 percent and a recall of 81 percent on the held-out test set. Average response time was 2.3 seconds per prediction when running on a single CPU core. Peak memory use was about 480 MB, mostly from the model weights kept in 32-bit floating point.
+
+The main bottleneck was response time. Accuracy was acceptable for the task, but 2.3 seconds was far above the target of under 200 milliseconds for a real-time application. The model's size and its full 32-bit precision were the cause: each prediction involved a large number of floating-point operations over a network with many parameters. Memory use was a secondary concern, because the service runs in a container with a fixed memory limit and the baseline model used a large share of it.
+```
+
+Question 3
+
+Describe the optimization techniques you applied, such as model pruning, quantization, or feature selection. Explain the rationale behind each technique and how it was implemented. Summarize the effects of each optimization on the agent’s performance.
+
+For example, "To improve the response time, model pruning was applied to remove underutilized neurons, which reduced the model size by 30 percent. Additionally, quantization was used to lower the precision of the model’s weights from 32-bit to 8-bit. These optimizations decreased response time by 40 percent without significantly affecting accuracy."
+
+```text
+To reduce response time, I applied model pruning first. Pruning removed the neurons and connections that contributed least to the output, based on their weight magnitudes, and then I fine-tuned the network to recover accuracy. The rationale was that many weights in a trained network carry little signal, so removing them cuts computation without changing what the model has learned. The pruned model was 30 percent smaller, and response time dropped by about 15 percent.
+
+Next, I applied quantization to lower the numerical precision of the weights from 32-bit floating point to 8-bit integers. Quantization reduces memory use and speeds up arithmetic on hardware that handles integers efficiently. I used post-training quantization, calibrated on a sample of the training data so that the reduced precision would not distort the activation ranges. Together with pruning, this brought average response time down by 40 percent, from 2.3 seconds to about 1.4 seconds, and cut the model's memory footprint by roughly half. Accuracy fell by about one point, which is the trade-off discussed in Question 5.
+
+I also reviewed the input features and removed two that added little to the prediction, which shortened the preprocessing step slightly. This did not change accuracy, and it made the pipeline easier to explain to the team.
+```
+
+Question 4
+
+Detail the results of your stress testing, which evaluated how the agent performed under heavy workloads or with large datasets. Highlight any performance degradation, such as increased response times or resource consumption.
+
+For example, "Under stress testing, the agent processed 1,000 inputs simultaneously, resulting in a slight increase in response time to 2.7 seconds. However, accuracy remained stable, and resource utilization was within acceptable limits."
+
+```text
+I stress-tested the agent in two ways. First, I sent 1,000 inputs at once to test batch throughput. Second, I ran a sustained load test with concurrent requests to measure latency under pressure. Under the batch test, the agent processed all 1,000 inputs, and average response time rose slightly to 2.7 seconds per input in the unbatched path. Accuracy on the stress-test set stayed within a fraction of a point of the baseline, so the degradation was in speed, not correctness.
+
+Resource use stayed within the container's limits. Peak memory use rose to about 620 MB in the batch test, still within the 1 GB limit, and CPU utilization stayed under 85 percent for the sustained load test. The degradation became noticeable once the request queue grew beyond about 50 concurrent requests, when the 95th-percentile latency increased sharply. This indicates that the current deployment would need more instances, or batched inference, to hold the latency target at peak load.
+```
+
+Question 5
+
+Analyze the trade-offs you encountered during optimization. Discuss any sacrifices in accuracy, speed, or resource consumption to improve other metrics. Provide a balanced analysis of how these trade-offs impact the agent’s overall effectiveness.
+
+For example, "While the optimizations significantly improved response time, accuracy was reduced by 2 percent after quantization. However, this trade-off was deemed acceptable for the target application, as the speed improvement was critical for user experience."
+
+```text
+The optimizations improved speed and memory use, but they cost some accuracy. Quantization and pruning together reduced accuracy by about 2 percentage points, from 85 percent to 83 percent. In exchange, average response time fell by 40 percent and memory use roughly halved. The accuracy loss was not evenly spread across classes: the recall for the minority class dropped slightly more than the overall figure, which is the part of the trade-off I monitor most closely.
+
+I judged this trade-off acceptable for a real-time application. A 2 percent drop in accuracy is small compared with a response time that now meets the target, and users of a real-time service feel latency immediately, while the accuracy change is absorbed by the existing review process for borderline predictions. If the accuracy loss had been larger, I would have chosen a less aggressive pruning ratio or kept the first layers at higher precision. The right setting depends on how costly a missed positive is for the business, so this threshold should be confirmed with the product owner before deployment.
+```
+
+Question 6
+
+Summarize the key findings from your testing and optimization efforts. Recommend future improvements, such as additional optimizations, further stress testing, or potential deployment strategies.
+
+For example, "The optimizations applied resulted in an ML agent that is both faster and more efficient. Moving forward, I recommend exploring hyperparameter tuning to further enhance accuracy, as well as additional stress testing in a real-time production environment."
+
+```text
+The optimizations produced an agent that is 40 percent faster and roughly half the size, with accuracy at 83 percent, down from 85 percent. The stress tests showed that the agent handles 1,000 batched inputs without accuracy loss, and that it holds its latency target up to about 50 concurrent requests.
+
+I recommend three next steps. First, tune the hyperparameters of the optimized model, particularly the learning rate and the fine-tuning schedule after pruning, to recover some of the lost accuracy. Second, run stress tests on the production hardware with realistic traffic patterns, since the current results come from a test environment. Third, deploy behind a canary release with monitoring on latency, accuracy and input drift, so that any regression is caught early and can be rolled back. If the canary shows that the concurrency limit is reached in production, adding batched inference or horizontal scaling would be the next step.
+```
