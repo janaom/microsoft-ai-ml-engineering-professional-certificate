@@ -106,3 +106,126 @@ Curating a real-world example library involves collecting diverse case studies a
 ## Conclusion
 
 These examples demonstrate the diverse challenges faced when deploying machine learning models in various industries using Azure. Each scenario illustrates the importance of ongoing monitoring, retraining, and the effective use of Azure tools to ensure that models remain accurate, secure, and aligned with the dynamic needs of the real world. Whether it’s adjusting to changing customer preferences, evolving fraud tactics, or fluctuating demand, Azure’s suite of tools helps organizations maintain robust and reliable machine learning deployments.
+
+# AI graded assignment: Drafting the technical report 
+
+## Instructions
+
+### Overview
+
+In this assignment, you will draft a detailed technical report summarizing the findings, methodologies, and outcomes of your machine learning project. The purpose of this report is to communicate your work effectively to both technical and nontechnical audiences, showcasing your ability to document key aspects of a project in a clear, concise, and comprehensive manner. This assignment will help you develop essential skills for effectively sharing your work, allowing stakeholders to understand the significance and implications of your project.  
+
+### Step 1: Understand the audience
+
+    Consider the audience: reflect on who will read your report, ensuring it resonates with technical experts and nontechnical stakeholders alike.
+
+    Simplify technical jargon: use plain language and focus on the broader implications rather than overly technical details.
+
+### Step 2: Draft your report
+
+    Introduction:
+
+        Start with an overview of your machine learning project.
+
+        Clearly state the problem that your project addresses—what real-world problem are you solving, and why is it important?
+
+        Include the motivation behind the project—why did you select this specific problem? Consider industry relevance, personal interest, or gaps in current solutions.
+
+        Outline your objectives—specify expected outcomes and the potential impact of your project.
+
+    Methodology:
+
+        Data description: provide a comprehensive description of the data used for the project, including details on data collection (e.g., web scraping, APIs, public datasets) and the characteristics of the data, such as size, type, and key features.
+
+        Data preprocessing: discuss the preprocessing steps in detail (e.g., cleaning, handling missing values, feature selection, normalization), and explain why each step was necessary for modeling.
+
+        Model choices: describe the models trained, and justify your selection—did you prioritize interpretability, accuracy, or another factor? Why?
+
+        Training process: detail the training process, including data splitting (training, validation, test sets), hyperparameter tuning techniques (e.g., grid search, random search), validation methods (e.g., cross-validation), and tools/frameworks used (e.g., Scikit-Learn, TensorFlow, PyTorch).
+
+    Results:
+
+        Present the outcomes of your model training using relevant metrics such as accuracy, precision, recall, F1 score, or ROC-AUC.
+
+        Use tables or charts to illustrate results, and provide a brief interpretation of these metrics.
+
+        Compare different models if applicable, highlighting the best-performing model and any trade-offs made (e.g., choosing a less complex model for better interpretability).
+
+    Discussion:
+
+        Discuss the significance of your findings—were the results in line with your expectations?
+
+        Analyze how the results support or contradict your hypotheses.
+
+        Address challenges (e.g., data quality issues, overfitting, computational constraints) and how you overcame them.
+
+        Outline limitations (e.g., weaknesses in the model, data, or methodology), and suggest areas for improvement (e.g., acquiring more data, trying advanced algorithms).
+
+    Conclusion:
+
+        Summarize the main takeaways from your project.
+
+        Reiterate the impact of your work—how does it contribute to solving the identified problem?
+
+        Suggest next steps or future directions for exploration, such as refining the model or deploying it in real-world scenarios.
+
+
+Question 1
+
+Start with a brief introduction that outlines the current challenge or opportunity.
+
+For example, "As our company continues to expand its data-driven initiatives, selecting the right platform for deploying our ML models is crucial for maintaining a competitive advantage."
+
+```text
+As our company expands its data-driven initiatives, the question is no longer whether to use machine learning but where to run it reliably. Our retail team currently produces weekly demand forecasts by hand in spreadsheets, which takes roughly two days each cycle and misses sudden shifts in customer buying. A forecasting model trained on our sales history could answer the same question in minutes and update as new sales arrive. The challenge is that a model is only useful if it runs somewhere stable, scales with demand, and can be monitored and retrained without disrupting the business.
+
+This project set out to build a demand forecasting model for our 120 stores and to test how it performs when deployed on Azure. The motivation was practical: inventory decisions have a direct cost. Overstocking ties up cash and leads to markdowns, while understocking loses sales. The expected outcome is a forecast that reduces forecast error compared with the current manual method, delivered as a service that the replenishment team can query each morning. If it works, the same deployment pattern can serve other forecasting needs across the company.
+```
+
+Question 2
+
+Clearly state the methodology used for the project, including data collection, preprocessing, and modeling, and how data preprocessing and model choices align with project objectives
+
+```text
+The data came from three sources. Point-of-sale records from 2022 to 2025 provided daily unit sales per product and store, which totals about 48 million rows. Promotion calendars came from the marketing team as a structured export, and regional weather data was pulled from a public API. We selected these sources because sales history is the strongest predictor of future demand, and promotions and weather explain many of the short-term spikes that the spreadsheets missed.
+
+Preprocessing was necessary before modelling. We removed duplicate transactions that appeared when store systems re-sent batches, and we flagged store closures so that zero-sales days were not read as low demand. Missing weather readings, about 2 percent of records, were filled from the nearest station. We aggregated the data to weekly totals per product family for the first model, since weekly demand is what the replenishment team plans against. Promotion and holiday indicators were added as features, and sales were normalized within each store so that large and small locations could be compared fairly.
+
+We compared three model types. A seasonal baseline, which predicts the same week last year, gave us a reference point. A gradient-boosted tree model was the main candidate because it handles mixed features well and remains explainable through feature importance, which matters for a team that must trust the output. A small recurrent network was tested for comparison but rejected because its gain in accuracy did not justify the added complexity and the harder monitoring it required. We prioritized interpretability and reliability over a marginal gain in accuracy, since the team needs to understand why a forecast changed.
+
+Training used a time-based split rather than a random one. We trained on 2022 to 2024, validated on the first half of 2025, and held out the second half of 2025 as the final test set. Random splitting would have leaked future information into training, so the time-based approach gives a realistic estimate of performance. Hyperparameters were tuned with a randomized search of 60 configurations, validated with a rolling time-series cross-validation. We used scikit-learn for the baseline and the boosted model, with the training runs tracked in Azure Machine Learning so that every run can be reproduced.
+```
+
+Question 3
+
+Present the outcomes of your model training, discussing key performance metrics.
+
+```text
+The boosted model reduced forecast error compared with both the seasonal baseline and the manual method. On the held-out test period, its mean absolute percentage error was 11.4 percent, against 17.8 percent for the seasonal baseline and 21.6 percent for the manual spreadsheet forecasts. Measured at the product-family level, the model was most accurate for staple products, with an error of 8 percent, and least accurate for new products with less than six months of history, at 19 percent.
+
+The recurrent network reached a slightly lower error of 10.9 percent, but it took about five times as long to train and was harder to explain to the replenishment team. We therefore selected the boosted model as the production candidate. The trade-off was accepted deliberately, and it is discussed in the next section.
+
+When deployed to a test endpoint on Azure Kubernetes Service, the model returned forecasts for all 120 stores in under two seconds, which is well within the morning planning window. Feature importance showed that recent sales, promotion status, and the week of the year contributed most to predictions, which matches the team's own understanding of how demand behaves and gives them a basis for trust.
+```
+
+Question 4
+
+Discuss the significance of findings, and address limitations of the methodology or model, providing meaningful insights into results and future directions.
+
+```text
+The results were in line with our expectations, and they support the hypothesis that a model using promotions and recent sales can outperform manual forecasting. The reduction in error from 21.6 to 11.4 percent is large enough to matter for inventory costs, and it was consistent across the held-out months rather than driven by one unusual period.
+
+Several challenges shaped the outcome. The first was data quality: duplicate transactions and closure records distorted early results until they were corrected, and this underlined that most of the work lies in preparation rather than modelling. The second was new products. With little history, the model's error was almost twice as high, so we recommend keeping the manual method for new items until enough data has accumulated.
+
+The main limitations are that the model was trained on five years of data that include a period of unusual disruption, so it may underestimate sudden shifts in demand. It also depends on the promotion calendar being accurate, and it has not yet been tested against a major change in pricing strategy. Finally, the evaluation used a single test period, and performance should be confirmed over a longer horizon. Future work should add more external signals, such as local events, test a probabilistic forecast that reports uncertainty, and set up drift monitoring so that degradation is detected before it affects replenishment decisions.
+```
+
+Question 5
+
+End with a strong call to action, urging stakeholders to consider the next steps.
+
+```text
+The model shows that a clearer, faster forecast is within reach, and that the deployment platform can serve it reliably. We ask the retail operations and IT leadership to approve a six-week pilot covering 20 stores and two product families, with the replenishment team using the model's forecasts alongside their current process. The pilot will measure forecast error, stock-outs, and overstock levels against the baseline, and it will set the monitoring and retraining schedule before any wider rollout.
+
+We also ask stakeholders to confirm three decisions: who owns the model after handover, which metrics the business will use to judge success, and whether the company will extend the approach to other forecasting needs once the pilot results are in. A decision on the pilot is needed by the end of January so that the team can start in the next planning cycle. Acting now lets us replace weeks of manual work with a forecast that improves as our data grows.
+```
