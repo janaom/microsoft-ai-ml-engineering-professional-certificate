@@ -9,4 +9,4 @@ This repository contains notes from the [Microsoft AI & ML Engineering Professio
 
 ✅ [Microsoft Azure for AI and Machine Learning](https://www.coursera.org/programs/wicxai-innovator-program-mdc0u/learn/microsoft-azure-for-ai-and-machine-learning?specialization=microsoft-ai-and-ml-engineering)
 
-⏳ [Advanced AI and Machine Learning Techniques and Capstone](https://www.coursera.org/programs/wicxai-innovator-program-mdc0u/learn/advanced-ai-and-machine-learning-techniques-and-capstone?specialization=microsoft-ai-and-ml-engineering)
+✅ [Advanced AI and Machine Learning Techniques and Capstone](https://www.coursera.org/programs/wicxai-innovator-program-mdc0u/learn/advanced-ai-and-machine-learning-techniques-and-capstone?specialization=microsoft-ai-and-ml-engineering)
