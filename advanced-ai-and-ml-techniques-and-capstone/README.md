@@ -606,4 +606,79 @@ For detailed guidance on these strategies, explore Microsoft's Responsible AI St
 
 Ethical considerations in AI/ML are foundational to creating technologies that deliver value while upholding societal trust and benefit. By addressing these considerations proactively, practitioners can ensure that AI systems align with human values, advance innovation, and safeguard the public good. Responsible AI is not just a goal—it is a commitment to ethical excellence and sustainable impact.
 
+# Course assignment: End-to-end AI/ML solution design
 
+## Instructions
+
+Overview
+
+Machine learning is revolutionizing industries by enabling scalable, cost-effective, and intelligent solutions to complex problems. In this assignment, you will assume the role of an AI/ML engineer tasked with designing an end-to-end solution for a real-world business challenge. Through this activity, you will develop technical and strategic skills in creating impactful AI/ML systems while addressing key considerations such as scalability, cost optimization, and operational efficiency.
+
+## Question 1: Understand the scenario
+
+Write 50-100 words describing a business scenario.
+
+Identify the key problem that needs to be solved and its real-world implications.
+
+Highlight potential challenges and constraints, such as scalability, cost, and operational feasibility.
+
+## Question 2: Analyze the problem
+
+Write 50-100 words defining the core problem in clear terms.
+
+Identify the relevant AI/ML techniques that you can apply to solve the problem.
+
+Consider the business and technical requirements outlined in the scenario.
+
+## Question 3: Design the solution
+
+Write a 400-550 word explanation of the solution. Break your solution into the following components:
+
+1. Data collection and preprocessing
+
+        Identify the data sources required to train and run your model (e.g., historical data or real-time inputs).
+        
+        Propose methods for cleaning, normalizing, and preparing the data for model training.
+
+2. Model selection
+
+        Choose a machine learning model that aligns with the problem type (e.g., regression, classification, clustering).
+        
+        Justify your choice of model based on its suitability for the scenario and expected outcomes.
+
+3. Deployment strategy
+
+        Outline how you will deploy the model (e.g., cloud-based services such as Azure or on-premise solutions).
+        
+        Include scalability considerations, such as load balancing or auto-scaling.
+
+4. Cost optimization
+
+        Propose strategies to minimize operational costs while maintaining performance (e.g., choosing the right compute resources, batch processing, on-demand usage).
+
+5. Monitoring and maintenance
+
+        Identify metrics to monitor the model's performance post-deployment (e.g., accuracy, latency, error rates).
+        
+        Suggest methods for retraining the model to handle data drift or changing requirements.
+
+
+## Question 1: Understand the scenario 
+
+A regional grocery chain with 80 stores faces frequent stockouts of fresh produce and overstock of perishable goods. Store managers order by experience, and the errors cost the company millions each year in waste and lost sales. The core problem is that demand for each product in each store varies by day, weather, promotions, and local events, which manual ordering cannot track. The constraints are that the chain has a small central analytics team, limited cloud budget, and store systems that upload sales data only once per night, so the solution must work with batch data and run without expensive infrastructure.
+
+## Question 2: Analyze the problem 
+
+The core problem is forecasting daily demand for perishable products at store level so that orders match expected sales. This is a supervised time-series regression task. The relevant techniques are gradient-boosted tree models using lagged sales, calendar, promotion, and weather features, which handle mixed inputs and remain explainable to store managers. A seasonal baseline will serve as a reference. The business requirements are forecasts available before store opening each morning, a clear reason for each recommendation, and low ongoing cost. The technical requirement is a pipeline that trains weekly and scores nightly on data that arrives in batches.
+
+## Question 3: Design the solution 
+
+Data collection and preprocessing. The model needs three sources. The first is two years of daily point-of-sale transactions per product and store, exported nightly from store systems. The second is the promotion calendar from marketing, and the third is daily weather and local event data from public APIs. Preprocessing starts with removing duplicate transactions that appear when stores resend batches, and flagging closure days so that zero sales are not read as low demand. Missing weather values are filled from the nearest station. Sales are aggregated to daily totals per product and store, and features such as the previous seven days' sales, day of week, and promotion status are created. Numeric features are normalized within each store so that large and small locations can be compared fairly. The cleaned data is stored in a single partitioned table by date and store, which keeps queries cheap and retraining reproducible.
+
+Model selection. The problem is a regression task on time-indexed data, and the best fit is a gradient-boosted tree model. Trees handle mixed numeric and categorical features without heavy preprocessing, train quickly on tabular data, and provide feature importance that store managers can understand. A deep sequence model could be more accurate on long histories, but it would need more data per product, more compute, and more effort to explain. A seasonal baseline will remain in place as a reference, and the model will be promoted only if it beats that baseline on a held-out period.
+
+Deployment strategy. Because data arrives nightly, the model will run as a batch job rather than a live endpoint. The pipeline will be hosted on Azure, with the training and scoring jobs scheduled through a workflow orchestrator. Trained models will be versioned in a model registry, and each nightly run will write forecasts to a table that the ordering system reads before opening. For scalability, the scoring job will split stores into partitions and run them in parallel, so that the run time stays flat as the number of stores grows. If a future use case needs real-time predictions, the same model can be packaged in a container and deployed behind a managed endpoint with auto-scaling enabled.
+
+Cost optimization. Batch processing is the main cost control. Training runs once a week, and scoring runs once a night, so compute is used only when needed rather than running continuously. Jobs will use right-sized, spot-priced compute for non-urgent training, and the team will set budget alerts on the cloud account. Storage will use partitioned tables with automatic lifecycle rules that move older data to cheaper tiers. Performance is protected by keeping the model small and by evaluating the cost of each run against the savings from reduced waste.
+
+Monitoring and maintenance. After deployment, the team will track forecast accuracy by store and product, measured as mean absolute percentage error against actual sales. They will also monitor pipeline latency, the rate of failed jobs, and the share of forecasts that are missing when the ordering system reads them. Input data drift will be checked weekly by comparing feature distributions with the training period. If accuracy drops by more than an agreed threshold, or drift exceeds a set limit, the model will be retrained on recent data and compared with the current version before promotion. Each retrained model will be recorded in the registry so that any earlier version can be restored quickly.
